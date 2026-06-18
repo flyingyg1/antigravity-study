@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>시험 공부 계획 생성기 | Exam Planner</title>
+  <!-- Google Fonts: Outfit & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Toast Container for Notifications -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="main-header">
+      <div class="header-left">
+        <div class="logo-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <h1>시험 공부 계획 생성기</h1>
+      </div>
+      <div class="header-right">
+        <!-- Dark Mode Toggle Switch -->
+        <button id="theme-toggle" class="theme-toggle" aria-label="테마 변경">
+          <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Progress Dashboard Banner -->
+    <section class="progress-banner-card">
+      <div class="progress-info">
+        <span class="progress-title">전체 계획 진행률</span>
+        <span id="progress-percent" class="progress-percent">0%</span>
+      </div>
+      <div class="progress-bar-container">
+        <div id="progress-bar" class="progress-bar" style="width: 0%;"></div>
+      </div>
+      <div class="progress-sub-text">
+        <span id="progress-counts">완료 0개 / 전체 0개</span>
+      </div>
+    </section>
+
+    <!-- Main Content Grid -->
+    <main class="dashboard-grid">
+      
+      <!-- Left Column: Input Panel -->
+      <div class="dashboard-col left-panel">
+        
+        <!-- Section 1: Subject Registration -->
+        <section class="dashboard-card" id="subject-register-card">
+          <div class="card-header">
+            <div class="card-title-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10M6 10h10"/></svg>
+            </div>
+            <h2>과목 등록</h2>
+          </div>
+          
+          <form id="subject-form" class="card-form" onsubmit="return false;">
+            <div class="form-group">
+              <label for="subject-name">과목명</label>
+              <input type="text" id="subject-name" placeholder="예: 수학 I, 영어 독해" required autocomplete="off">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="exam-date">시험일</label>
+                <input type="date" id="exam-date" required>
+              </div>
+              <div class="form-group">
+                <label for="subject-importance">중요도</label>
+                <select id="subject-importance" required>
+                  <option value="" disabled selected>선택</option>
+                  <option value="5">높음 (가중치 5)</option>
+                  <option value="3">보통 (가중치 3)</option>
+                  <option value="2">낮음 (가중치 2)</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" id="add-subject-btn" class="btn btn-primary">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>
+              과목 추가하기
+            </button>
+          </form>
+
+          <div class="divider"></div>
+
+          <!-- Registered Subject List -->
+          <div class="subject-list-section">
+            <h3>등록된 과목 목록</h3>
+            <div id="subject-empty-state" class="empty-state">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10Z"/><path d="M12 8v4M12 16h.01"/></svg>
+              <p>등록된 과목이 없습니다. 과목을 추가해 주세요.</p>
+            </div>
+            <div id="subject-list" class="subject-card-list">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Study Time Configuration -->
+        <section class="dashboard-card" id="settings-card">
+          <div class="card-header">
+            <div class="card-title-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <h2>공부 가능 시간 설정</h2>
+          </div>
+          
+          <form id="settings-form" class="card-form" onsubmit="return false;">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="start-date">공부 시작일</label>
+                <input type="date" id="start-date" required>
+              </div>
+              <div class="form-group">
+                <label for="daily-hours">하루 가능 시간 (시간)</label>
+                <input type="number" id="daily-hours" placeholder="예: 4" min="0.1" max="24" step="0.1" required>
+              </div>
+            </div>
+            <button type="button" id="generate-plan-btn" class="btn btn-accent">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+              공부 계획 생성
+            </button>
+          </form>
+        </section>
+      </div>
+
+      <!-- Right Column: Output Panel -->
+      <div class="dashboard-col right-panel">
+        
+        <!-- Section 3: Today's Plan -->
+        <section class="dashboard-card" id="today-plan-card">
+          <div class="card-header">
+            <div class="card-title-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <h2>오늘의 공부 계획</h2>
+            <span id="today-date-badge" class="date-badge">오늘 날짜</span>
+          </div>
+          
+          <div id="today-plan-empty" class="empty-state">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <p>오늘 예약된 공부 계획이 없습니다. 먼저 과목을 등록하고 계획을 생성해 보세요!</p>
+          </div>
+          <div id="today-plan-list" class="plan-todo-list">
+            <!-- Rendered via JS -->
+          </div>
+        </section>
+
+        <!-- Section 4: Overall Study Plan -->
+        <section class="dashboard-card" id="overall-plan-card">
+          <div class="card-header">
+            <div class="card-title-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M3 20v-8a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v8"/><path d="M3 10V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6"/><path d="M14 4h6"/><path d="M14 8h6"/><path d="M14 12h6"/><path d="M14 16h6"/></svg>
+            </div>
+            <h2>전체 공부 계획</h2>
+          </div>
+
+          <div id="plan-empty-state" class="empty-state">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
+            <p>전체 계획이 생성되지 않았습니다. 계획을 생성해 주세요.</p>
+          </div>
+          <div id="overall-plan-list" class="timeline-container">
+            <!-- Rendered via JS -->
+          </div>
+        </section>
+      </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>© 2026 시험 공부 계획 생성기. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
